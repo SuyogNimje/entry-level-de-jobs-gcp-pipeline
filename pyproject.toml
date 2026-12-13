@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "entry-level-de-jobs-gcp-pipeline"
+version = "0.1.0"
+description = "GCP batch pipeline tracking entry-level Data Engineer jobs and skill demand in India."
+requires-python = ">=3.11"
+dependencies = [
+    "requests>=2.32.0",
+    "pyyaml>=6.0.2",
+    "python-dotenv>=1.0.1",
+    "google-cloud-storage>=2.18.0",
+    "google-cloud-bigquery>=3.25.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.0",
+    "ruff>=0.7.0",
+]
+
+[tool.setuptools.packages.find]
+include = ["src*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100

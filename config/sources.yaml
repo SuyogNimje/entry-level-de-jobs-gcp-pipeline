@@ -1,0 +1,41 @@
+pipeline:
+  schedule: "hourly"
+  target_country: "India"
+
+sources:
+  greenhouse:
+    base_url: "https://boards-api.greenhouse.io/v1/boards/{board_token}/jobs?content=true"
+    # Verify and expand these board tokens during ingestion testing
+    board_tokens:
+      - "stripe"
+      - "airbnb"
+      - "databricks"
+
+filters:
+  include_title_keywords:
+    - "data engineer"
+    - "analytics engineer"
+    - "etl developer"
+    - "data platform"
+    - "bi engineer"
+  exclude_seniority_keywords:
+    - "senior"
+    - "sr."
+    - "staff"
+    - "principal"
+    - "lead"
+    - "manager"
+    - "director"
+    - "architect"
+  max_experience_years: 2
+  target_locations:
+    - "india"
+    - "bengaluru"
+    - "bangalore"
+    - "pune"
+    - "mumbai"
+    - "hyderabad"
+    - "chennai"
+    - "gurugram"
+    - "noida"
+    - "remote"

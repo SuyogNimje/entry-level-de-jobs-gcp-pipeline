@@ -1,0 +1,26 @@
+# Python & virtual environments
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Environment variables & GCP credentials
+.env
+.env.*
+!.env.example
+*credentials*.json
+*service-account*.json
+gcp-key*.json
+secrets/
+
+# Local data & logs
+data/
+*.csv
+*.parquet
+*.log
+
+# OS & editor files
+.DS_Store
+.vscode/
