@@ -21,8 +21,9 @@ Entry-level Data Engineering roles in India are frequently buried under senior l
 
 ## Repository Structure
 
-```
-text
+## Repository Structure
+
+```text
 entry-level-de-jobs-gcp-pipeline/
 ├── config/sources.yaml            # API endpoints, company tokens, and fresher filter rules
 ├── src/
@@ -33,3 +34,4 @@ entry-level-de-jobs-gcp-pipeline/
 │   └── alerts/email_digest.py     # Automated fresher job alert emails
 ├── tests/                         # Unit tests for filtering and skill extraction
 └── docs/                          # Architecture diagrams and schema notes
+```
