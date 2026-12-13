@@ -21,8 +21,6 @@ Entry-level Data Engineering roles in India are frequently buried under senior l
 
 ## Repository Structure
 
-## Repository Structure
-
 ```text
 entry-level-de-jobs-gcp-pipeline/
 ├── config/sources.yaml            # API endpoints, company tokens, and fresher filter rules
@@ -35,3 +33,13 @@ entry-level-de-jobs-gcp-pipeline/
 ├── tests/                         # Unit tests for filtering and skill extraction
 └── docs/                          # Architecture diagrams and schema notes
 ```
+
+## Roadmap
+
+- [x] Project scaffolding and configuration setup
+- [x] Phase 1: API ingestion into GCS (Bronze)
+- [ ] Phase 1: Silver cleaning, fresher filtering, and `pytest` coverage
+- [ ] Phase 1: BigQuery Gold models and live Looker Studio dashboard
+- [ ] Phase 1: Automated hourly scheduling (Cloud Scheduler / GitHub Actions)
+- [ ] Phase 2: Automated daily/hourly email alerts for new verified roles
+- [ ] Phase 3: Public searchable web UI
