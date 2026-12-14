@@ -8,7 +8,7 @@ from typing import Any
 import requests
 import yaml
 from dotenv import load_dotenv
-from google.api_core.exceptions import GoogleCloudError
+from google.api_core.exceptions import GoogleAPIError
 from google.cloud import storage
 
 logging.basicConfig(
@@ -98,7 +98,7 @@ def run_ingestion() -> None:
         except requests.RequestException as exc:
             logger.error("API request failed for '%s': %s", token, exc)
             failed +=1
-        except (GoogleCloudError, ValueError) as exc:
+        except (GoogleAPIError, ValueError) as exc:
             logger.error("GCS upload or JSON error for '%s': %s", token, exc)
             failed += 1
 

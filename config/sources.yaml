@@ -5,11 +5,27 @@ pipeline:
 sources:
   greenhouse:
     base_url: "https://boards-api.greenhouse.io/v1/boards/{board_token}/jobs?content=true"
-    # Verify and expand these board tokens during ingestion testing
     board_tokens:
       - "stripe"
       - "airbnb"
       - "databricks"
+      - "fivetran"
+      - "pubmatic"
+      - "rubrik"
+      - "capco"
+      - "ensono"
+      - "smartsheet"
+      - "coupang"
+      - "startree"
+      - "merqube"
+      - "wppmedia"
+      - "machinify-india"
+      - "livecareer"
+      - "speechify"
+      - "groww"
+      - "razorpaysoftwareprivatelimited"
+      - "flix"
+      - "doordashindia"
 
 filters:
   include_title_keywords:
@@ -18,15 +34,22 @@ filters:
     - "etl developer"
     - "data platform"
     - "bi engineer"
+    - "big data"
+    - "data warehouse"
   exclude_seniority_keywords:
     - "senior"
     - "sr."
+    - "sr "
     - "staff"
     - "principal"
     - "lead"
     - "manager"
     - "director"
+    - "head"
     - "architect"
+    - "vp"
+    - "iii"
+    - "iv"
   max_experience_years: 2
   target_locations:
     - "india"
@@ -37,5 +60,90 @@ filters:
     - "hyderabad"
     - "chennai"
     - "gurugram"
+    - "gurgaon"
     - "noida"
-    - "remote"
+    - "delhi"
+    - "ncr"
+    - "kolkata"
+    - "ahmedabad"
+    - "remote - india"
+    - "india remote"
+    - "remote, india"
+  city_aliases:
+    bangalore: "Bengaluru"
+    bengaluru: "Bengaluru"
+    gurgaon: "Gurugram"
+    gurugram: "Gurugram"
+    bombay: "Mumbai"
+    mumbai: "Mumbai"
+    pune: "Pune"
+    hyderabad: "Hyderabad"
+    chennai: "Chennai"
+    madras: "Chennai"
+    noida: "Noida"
+    new delhi: "Delhi NCR"
+    delhi: "Delhi NCR"
+    ncr: "Delhi NCR"
+    kolkata: "Kolkata"
+    calcutta: "Kolkata"
+    ahmedabad: "Ahmedabad"
+    remote - india: "India Remote"
+    india remote: "India Remote"
+    remote, india: "India Remote"
+
+skills:
+  Python:
+    - "python"
+  SQL:
+    - "sql"
+  PySpark:
+    - "pyspark"
+  Spark:
+    - "apache spark"
+    - "spark"
+  GCP:
+    - "gcp"
+    - "google cloud"
+    - "google cloud platform"
+  BigQuery:
+    - "bigquery"
+    - "big query"
+  AWS:
+    - "aws"
+    - "amazon web services"
+  Azure:
+    - "azure"
+    - "microsoft azure"
+  Airflow:
+    - "airflow"
+    - "apache airflow"
+  dbt:
+    - "dbt"
+  Kafka:
+    - "kafka"
+    - "apache kafka"
+  Snowflake:
+    - "snowflake"
+  Databricks:
+    - "databricks"
+  Hadoop:
+    - "hadoop"
+    - "hdfs"
+  Docker:
+    - "docker"
+  Kubernetes:
+    - "kubernetes"
+    - "k8s"
+  Git:
+    - "git"
+    - "github"
+    - "gitlab"
+  Linux:
+    - "linux"
+    - "bash"
+  Power BI:
+    - "power bi"
+    - "powerbi"
+  Looker:
+    - "looker"
+    - "looker studio"
