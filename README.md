@@ -1,45 +1,80 @@
-# Entry-Level Data Engineer Jobs — GCP Pipeline
+# Entry-Level Data Engineering Jobs GCP Pipeline
 
-An automated Google Cloud Platform (GCP) batch data pipeline that collects live tech job listings from public job-board APIs, filters for entry-level and fresher (0–2 years) Data Engineering roles in India, tracks in-demand technical skills, and powers a public analytics dashboard.
+An automated end-to-end Medallion batch pipeline on Google Cloud Platform (GCP) that ingests, cleans, filters, and analyses entry-level (0–2 years) Data Engineering roles in India across 40+ tech company job boards.
+
+---
 
 ## Problem Statement
 
-Entry-level Data Engineering roles in India are frequently buried under senior listings mislabelled as "Entry Level" on job portals. This pipeline ingests raw postings hourly, enforces deterministic experience and title filtering, deduplicates recurring posts, and surfaces verified fresher openings alongside skill-demand trends.
+Freshers and entry-level candidates looking for Data Engineering roles in India face three recurring problems on mainstream job portals:
 
-## Architecture (Medallion Pattern)
+1. **Disguised senior roles:** Many listings titled simply *"Data Engineer"* hide `3–7+ years` of required experience inside the job description.
+2. **Noisy locations and duplicate listings:** The same opening appears repeatedly across portals with inconsistent city names (*Bangalore* vs *Bengaluru*, *Gurgaon* vs *Gurugram*, or US-only remote jobs mixed with India roles).
+3. **Lack of fresher-specific skill visibility:** It is difficult to track which exact tools (SQL, Python, GCP, PySpark, Airflow, dbt) are most demanded specifically for `0–2` year India roles rather than senior positions.
 
-1. **Ingest (Bronze — GCS):** Scheduled hourly Python job fetches raw JSON postings from public job-board APIs and stores partitioned raw snapshots in Google Cloud Storage.
-2. **Transform (Silver — BigQuery):** Deduplicates listings by job ID, filters for India locations and 0–2 years experience, and extracts standardised technical skills (SQL, Python, Spark, Airflow, GCP, etc.).
-3. **Analytics (Gold — BigQuery):** Aggregated SQL models powering daily new-job counts, hiring hubs, and top required skills.
-4. **Serve:** Public Looker Studio dashboard (Phase 1), automated email alerts (Phase 2), and a searchable web interface (Phase 3).
+This pipeline solves that by pulling directly from public company ATS feeds, stripping and parsing raw HTML job descriptions, enforcing strict `0–2` year and India-location filters, and storing deduplicated records in BigQuery for downstream analytics and alerts.
+
+---
+
+## Architecture & Data Workflow
+
+![Architecture & Workflow Diagram](./docs/workflow_diagram.png)
+
+---
 
 ## Tech Stack
 
-- **Cloud & Storage:** Google Cloud Storage (GCS), BigQuery
-- **Language & Testing:** Python 3.11+, SQL, `pytest`, `ruff`
-- **Visualisation:** Looker Studio
+| Layer | Tools & Services |
+| :--- | :--- |
+| **Cloud Platform** | Google Cloud Platform (GCP — `us-central1`) |
+| **Data Sources** | Greenhouse Public Job Board REST API (40 India-hiring boards; Lever upcoming) |
+| **Ingestion & Processing** | Python 3.12+, `requests`, `PyYAML`, `regex` (Pure Python batch ELT) |
+| **Bronze Storage (Data Lake)** | Google Cloud Storage (GCS) — UTC Hive-partitioned raw JSON (`dt=YYYY-MM-DD/hr=HH/`) |
+| **Silver & Gold Warehouse** | Google BigQuery — Partitioned & clustered tables, idempotent `MERGE`, analytical SQL views |
+| **Data Quality & Testing** | `pytest` (unit tests), `ruff` (linting) |
+| **BI & Alerts (Upcoming)** | Looker Studio, automated email digest alerts |
 
-## Repository Structure
+**Why Pure Python + BigQuery SQL instead of Spark or Kafka?**  
+Each hourly snapshot across 40 boards is only a few megabytes of nested JSON, and job postings do not require sub-second streaming. Running single-node Python for HTML/regex parsing keeps unit testing fast and avoids JVM/cluster overhead, while BigQuery's serverless SQL engine handles idempotent `MERGE` operations and Gold-layer analytics.
+
+---
+
+## Pipeline Overview
+
+1. **Bronze Layer (`src/ingest/fetch_jobs.py`):**
+   - Queries 40 Greenhouse board tokens configured in `config/sources.yaml` (7,380+ live raw job postings per snapshot).
+   - Writes immutable raw JSON payloads to GCS under Hive-style UTC partitions:
+     `gs://<bucket>/raw/greenhouse/dt=YYYY-MM-DD/hr=HH/<board_token>.json`
+
+2. **Silver Layer (`src/transform/clean_and_parse.py`, `src/transform/silver_ddl.sql`):**
+   - Reads the latest GCS Bronze partition.
+   - **HTML Cleaning:** Unescapes double-encoded HTML entities, strips tags, and normalises whitespace.
+   - **India Location Normalisation:** Maps city aliases (`Bangalore` → `Bengaluru`, `Gurgaon` → `Gurugram`, India remote variants → `India Remote`) and filters out non-India postings.
+   - **Experience & Seniority Filtering:** Extracts `(min_exp_years, max_exp_years)` via regex, rejects senior title keywords (`Senior`, `Sr.`, `Staff`, `Lead`, `Manager`, `III`, `IV`), and enforces `0–2` years experience rules.
+   - **Skill Extraction:** Matches canonical Data Engineering skills using word-boundary regex (`Python`, `SQL`, `GCP`, `BigQuery`, `PySpark`, `Airflow`, `dbt`, etc.).
+   - **Idempotent BigQuery `MERGE`:** Loads cleaned rows to a temporary staging table and executes a `MERGE` into `de_fresher_jobs_silver.jobs_clean` (partitioned by `DATE(first_seen_at)`, clustered by `company, city`) on `(source, job_id)` so reruns produce zero duplicates.
+
+3. **Gold Layer (Upcoming — `src/transform/gold_models.sql`):**
+   - BigQuery SQL views/tables in `de_fresher_jobs_gold` tracking top demanded skills, city-wise fresher hiring counts, and active company hiring trends for Looker Studio and email alerts.
+
+---
+
+## Project Structure
 
 ```text
 entry-level-de-jobs-gcp-pipeline/
-├── config/sources.yaml            # API endpoints, company tokens, and fresher filter rules
+├── config/
+│   └── sources.yaml                # 40 Greenhouse tokens, city aliases, seniority rules, skill mappings
+├── docs/
+│   └── workflow_diagram.png        # End-to-end Medallion architecture diagram
 ├── src/
-│   ├── ingest/fetch_jobs.py       # API extraction and raw GCS uploads (Bronze)
-│   ├── transform/
-│   │   ├── clean_and_parse.py     # Deduplication, 0-2 yr filtering, and skill parsing (Silver)
-│   │   └── gold_models.sql        # BigQuery analytical views/tables (Gold)
-│   └── alerts/email_digest.py     # Automated fresher job alert emails
-├── tests/                         # Unit tests for filtering and skill extraction
-└── docs/                          # Architecture diagrams and schema notes
-```
-
-## Roadmap
-
-- [x] Project scaffolding and configuration setup
-- [x] Phase 1: API ingestion into GCS (Bronze)
-- [ ] Phase 1: Silver cleaning, fresher filtering, and `pytest` coverage
-- [ ] Phase 1: BigQuery Gold models and live Looker Studio dashboard
-- [ ] Phase 1: Automated hourly scheduling (Cloud Scheduler / GitHub Actions)
-- [ ] Phase 2: Automated daily/hourly email alerts for new verified roles
-- [ ] Phase 3: Public searchable web UI
+│   ├── ingest/
+│   │   └── fetch_jobs.py           # Hourly Bronze REST API ingestion to GCS
+│   └── transform/
+│       ├── clean_and_parse.py      # Silver cleaning, parsing, filtering & BigQuery MERGE
+│       └── silver_ddl.sql          # Parameterised BigQuery DDL for jobs_clean
+├── tests/
+│   └── test_clean_and_parse.py     # 7 offline pytest unit tests for Silver transformations
+├── .gitignore
+├── pyproject.toml
+└── README.md
